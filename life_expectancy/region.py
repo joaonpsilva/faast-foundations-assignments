@@ -69,7 +69,7 @@ class Region(Enum):
         return [region for region in cls if region not in _AGGREGATES]
 
 
-# Groups of countries (e.g. EU28, EFTA) and Germany's DE_TOT (Germany incl. former GDR)
+# Groups of countries (e.g. EU28, EFTA) and partial/alternate territories (DE_TOT, FX)
 _AGGREGATES = frozenset(
     {
         Region.DE_TOT,
@@ -81,5 +81,6 @@ _AGGREGATES = frozenset(
         Region.EU27_2007,
         Region.EU27_2020,
         Region.EU28,
+        Region.FX,
     }
 )

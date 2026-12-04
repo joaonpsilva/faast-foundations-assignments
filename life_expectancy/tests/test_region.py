@@ -16,6 +16,7 @@ def test_countries_excludes_aggregates():
         "EU27_2007",
         "EU27_2020",
         "EU28",
+        "FX",
     ):
         assert Region(aggregate) not in countries
 
@@ -23,6 +24,6 @@ def test_countries_excludes_aggregates():
 def test_countries_keeps_actual_countries():
     """Every non-aggregated region is returned, in definition order"""
     countries = Region.countries()
-    assert len(countries) == len(Region) - 9
+    assert len(countries) == len(Region) - 10
     assert Region.PT in countries
     assert all(isinstance(country, Region) for country in countries)
