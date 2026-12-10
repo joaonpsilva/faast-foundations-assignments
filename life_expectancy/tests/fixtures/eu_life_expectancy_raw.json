@@ -1,0 +1,32 @@
+[
+  {
+    "unit": "YR",
+    "sex": "F",
+    "age": "Y1",
+    "country": "PT",
+    "year": 2020,
+    "life_expectancy": 83.3,
+    "flag": null,
+    "flag_detail": null
+  },
+  {
+    "unit": "YR",
+    "sex": "F",
+    "age": "Y1",
+    "country": "FR",
+    "year": 2020,
+    "life_expectancy": 84.6,
+    "flag": "p",
+    "flag_detail": "provisional"
+  },
+  {
+    "unit": "YR",
+    "sex": "F",
+    "age": "Y1",
+    "country": "PT",
+    "year": 2019,
+    "life_expectancy": null,
+    "flag": null,
+    "flag_detail": null
+  }
+]
