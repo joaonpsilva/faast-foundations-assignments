@@ -13,6 +13,8 @@ ID_COLUMNS = ["unit", "sex", "age", "region"]
 COMBINED_COLUMNS_SEPARATOR = ","
 # A number optionally followed by flags (e.g. "79.4 p")
 NUMERIC_PATTERN = r"(\d+\.?\d*)"
+OUTPUT_COLUMNS = ["unit", "sex", "age", "region", "year", "value"]
+JSON_COLUMNS = {"unit", "sex", "age", "country", "year", "life_expectancy"}
 
 
 def _split_combined_column(raw: pd.DataFrame) -> pd.DataFrame:
@@ -44,10 +46,23 @@ def _clean_types_and_values(long: pd.DataFrame) -> pd.DataFrame:
     return cleaned.dropna(subset=["value"])
 
 
+def _clean_json_data(raw: pd.DataFrame) -> pd.DataFrame:
+    """Normalize the JSON records to the common output columns"""
+    cleaned = raw.rename(columns={"country": "region", "life_expectancy": "value"})[
+        OUTPUT_COLUMNS
+    ].copy()
+    cleaned["year"] = cleaned["year"].astype(int)
+    cleaned["value"] = pd.to_numeric(cleaned["value"], errors="coerce")
+    return cleaned.dropna(subset=["value"])
+
+
 def clean_data(raw: pd.DataFrame, country: Region = DEFAULT_COUNTRY) -> pd.DataFrame:
-    """Convert the raw EU data to long format, keeping only the rows of `country`"""
-    long = _to_long_format(_split_combined_column(raw))
-    cleaned = _clean_types_and_values(long)
+    """Normalize supported EU data formats and keep rows of `country`"""
+    if JSON_COLUMNS.issubset(raw.columns):
+        cleaned = _clean_json_data(raw)
+    else:
+        long = _to_long_format(_split_combined_column(raw))
+        cleaned = _clean_types_and_values(long)
     return cleaned[cleaned["region"] == country.value]
 
 
