@@ -26,6 +26,16 @@ def test_clean_data_other_country(eu_life_expectancy_raw, eu_life_expectancy_exp
     pd.testing.assert_frame_equal(actual, expected)
 
 
+def test_clean_data_json(eu_life_expectancy_json_raw):
+    """JSON records are normalized and missing values are removed"""
+    actual = clean_data(eu_life_expectancy_json_raw).reset_index(drop=True)
+    expected = pd.DataFrame(
+        [["YR", "F", "Y1", "PT", 2020, 83.3]],
+        columns=["unit", "sex", "age", "region", "year", "value"],
+    )
+    pd.testing.assert_frame_equal(actual, expected)
+
+
 def test_main(pt_life_expectancy_expected):
     """`main` returns the cleaned data and saves it without touching real files"""
     with patch("pandas.DataFrame.to_csv") as to_csv_mock:
@@ -36,6 +46,23 @@ def test_main(pt_life_expectancy_expected):
     to_csv_mock.assert_called_once()
     pd.testing.assert_frame_equal(
         actual.reset_index(drop=True), pt_life_expectancy_expected
+    )
+
+
+def test_main_zipped_json(tmp_path):
+    """The full JSON pipeline reads zipped data, filters it, and saves output"""
+    actual = main(output_dir=tmp_path)
+
+    output_path = tmp_path / "pt_life_expectancy.csv"
+    assert output_path.exists()
+    assert list(actual.columns) == ["unit", "sex", "age", "region", "year", "value"]
+    assert set(actual["region"]) == {Region.PT.value}
+    assert (
+        actual[(actual["age"] == "Y65") & (actual["year"] == 2021)]["value"].iloc[0]
+        == 21.7
+    )
+    pd.testing.assert_frame_equal(
+        pd.read_csv(output_path), actual.reset_index(drop=True)
     )
 
 
